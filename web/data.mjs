@@ -189,3 +189,32 @@ export function csvRows(rows) {
     ...rows.map(row => [row.prefix, row.origin, iso(row.from), iso(row.through), row.visibility, row.peers].map(field).join(',')),
   ].join('\r\n') + '\r\n';
 }
+
+// Keep repeated ASNs visible in the recorded sequence. A repeat can be
+// intentional prepending, so it cannot be counted as another physical hop.
+export function rankedPaths(paths, order, filter) {
+  const asn = filter.trim().toUpperCase().replace(/^AS/, '');
+  const items = paths.filter(([path]) => !asn || path.split(' → ').includes('AS' + asn));
+  if (order !== 'common') {
+    const direction = order === 'short' ? 1 : -1;
+    items.sort(([a], [b]) => direction * (a.split(' → ').length - b.split(' → ').length));
+  }
+  return items;
+}
+
+export function sharedEnd(left, right) {
+  const a = left.split(' → '), b = right.split(' → ');
+  let n = 0;
+  while (n < Math.min(a.length, b.length) && a.at(-1 - n) === b.at(-1 - n)) n++;
+  return a.slice(a.length - n);
+}
+
+export function highlights(byPrefix) {
+  let longest, most;
+  for (const [prefix, rows] of byPrefix) {
+    const origins = new Set(rows.map(row => row.origin)).size;
+    if (!most || origins > most.n) most = { prefix, n: origins };
+    if (!longest || rows.length > longest.n) longest = { prefix, n: rows.length };
+  }
+  return { most, longest };
+}

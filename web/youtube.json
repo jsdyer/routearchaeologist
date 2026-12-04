@@ -1,0 +1,20 @@
+{
+  "date": "2008-02-24",
+  "source": "https://www.ripe.net/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/",
+  "address": "208.65.153.238",
+  "routes": [
+    {"prefix": "208.65.152.0/22", "network": "YouTube", "asn": 36561},
+    {"prefix": "208.65.153.0/24", "network": "Pakistan Telecom", "asn": 17557},
+    {"prefix": "208.65.153.0/24", "network": "YouTube", "asn": 36561},
+    {"prefix": "208.65.153.0/25", "network": "YouTube", "asn": 36561},
+    {"prefix": "208.65.153.128/25", "network": "YouTube", "asn": 36561}
+  ],
+  "events": [
+    {"time": null, "routes": [0], "title": "One announcement covers four blocks", "text": "YouTube announces a range of 1,024 addresses. One of its web addresses at the time, 208.65.153.238, sits in the second quarter of that range."},
+    {"time": "18:47", "routes": [0,1], "title": "A smaller block redirects traffic", "text": "Pakistan Telecom announces that second quarter without authorization. PCCW Global passes the announcement on. Routers that accept it now have a closer match for the web address, even while the original route remains visible."},
+    {"time": "20:07", "routes": [0,1,2], "title": "Two networks announce the same block", "text": "YouTube announces the same 256 addresses. Both routes match equally well. Each network’s routing policy can favour a different path, so some traffic still goes to Pakistan Telecom."},
+    {"time": "20:18", "routes": [0,1,2,3,4], "title": "YouTube splits the block in two", "text": "YouTube announces two halves of 128 addresses each. The second half contains the web address. Only some networks accept these smaller routes. Turn them off below to see why the outcome can still differ."},
+    {"time": "20:51", "routes": [0,1,2,3,4], "title": "A network number appears twice", "text": "Collectors see AS17557 repeated in the path through PCCW. This makes that path look longer. Where the two quarter blocks compete, some networks may now favour YouTube. A repeated number need not mean a second physical stop."},
+    {"time": "21:01", "routes": [0,2,3,4], "title": "The competing announcement disappears", "text": "PCCW withdraws the routes from Pakistan Telecom. The competing origin disappears from this example, 134 minutes after the first unauthorized announcement. That interval describes the routing event. Individual viewers could have regained access earlier."}
+  ]
+}

@@ -98,3 +98,24 @@ test('BGP paths keep separate prefixes and count unique collector-peer sessions 
   assert.deepEqual(unpackState({ data: { ...payload.data, bgp_state: [] } }, prefix).prefixes, []);
   assert.throws(() => unpackState({ data: {} }, prefix), /valid BGP state/);
 });
+
+import { rankedPaths, sharedEnd, highlights } from '../web/data.mjs';
+
+test('path filters use exact AS numbers and preserve repeats and equal-length rankings', () => {
+  const paths = [['AS8520 → AS7', 20], ['AS852 → AS7 → AS7', 8], ['AS7 → AS852', 4], ['AS7', 1]];
+  assert.deepEqual(rankedPaths(paths, 'short', 'as852'), [paths[2], paths[1]]);
+  assert.deepEqual(rankedPaths(paths, 'long', ''), [paths[1], paths[0], paths[2], paths[3]]);
+  assert.deepEqual(rankedPaths(paths, 'common', '99'), []);
+  assert.equal(paths[0][1], 20);
+});
+
+test('common ending requires exact AS order from origin, including repeats', () => {
+  assert.deepEqual(sharedEnd('AS20 → AS7 → AS7', 'AS30 → AS7 → AS7'), ['AS7', 'AS7']);
+  assert.deepEqual(sharedEnd('AS20 → AS7', 'AS7'), ['AS7']);
+  assert.deepEqual(sharedEnd('AS20 → AS7', 'AS7 → AS20'), []);
+});
+
+test('most origins and most returned intervals can point to different blocks', () => {
+  const data = new Map([['a', [1,1,1].map(origin => ({origin}))], ['b', [{origin:1},{origin:2}]]]);
+  assert.deepEqual(highlights(data), { most: {prefix:'b',n:2}, longest: {prefix:'a',n:3} });
+});

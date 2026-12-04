@@ -1,7 +1,7 @@
 {
   "id": "routearchaeologist",
   "title": "Route Archaeologist",
-  "description": "Trace observed BGP origins by IP prefix or ASN.",
+  "description": "Replay the 2008 YouTube routing incident and explore which networks announced an address. Compare observed BGP paths and follow changes over time.",
   "category": "liminal-tools",
   "tags": [
     "bgp",
@@ -9,7 +9,11 @@
     "routing",
     "carrier",
     "peering",
-    "internet"
+    "internet",
+    "route history",
+    "YouTube outage",
+    "IP prefixes",
+    "RIPE RIS"
   ],
   "icon": "route",
   "url": "/routearchaeologist/",
@@ -19,5 +23,11 @@
   "data_info": {
     "mode": "live",
     "detail": "RIPEstat supplies historical route observations for your selected dates."
-  }
+  },
+  "use_cases": [
+    {
+      "path": "youtube-2008/",
+      "title": "Replay the 2008 YouTube routing incident"
+    }
+  ]
 }

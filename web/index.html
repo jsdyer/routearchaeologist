@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17201c">
-  <meta name="description" content="Explore public BGP route history, announced prefixes, observed AS paths and current RPKI authorization using RIPE RIS data.">
-  <title>BGP Route Origin History · CoolCode</title>
+  <meta name="description" content="Replay the 2008 YouTube routing incident, compare public BGP paths and see which networks announced an IP range over time.">
+  <title>Route Archaeologist · Explore BGP paths and routing history</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -17,21 +17,29 @@
   <div class="wrap nav"><a href="https://coolcode.ca/" class="brand">Cool<span>Code</span>.ca</a><a href="#method" class="nav-link">Sources & method</a></div>
   <div class="wrap hero">
     <div class="hero-copy">
-      <p class="mono eyebrow">CANADIAN NETWORK RESEARCH</p>
+      <p class="mono eyebrow">INTERNET ROUTING · RIPE RIS</p>
       <h1>Route<br class="title-break"> Archaeologist</h1>
-      <p class="intro">Explore how the public routing record changed. Inspect historical origins and follow the AS paths that collectors observed for an address.</p>
+      <p class="intro">Which network told the internet it could reach an address? Follow those announcements over time, or compare the different network paths reported on one day.</p><p class="intro"><a href="./youtube-2008/">Replay the 2008 YouTube routing incident →</a></p>
     </div>
     <aside class="examples" aria-labelledby="example-title">
-      <h2 id="example-title">Canadian starting points</h2>
-      <button type="button" data-example="AS852"><span>TELUS</span><strong>AS852</strong></button>
-      <button type="button" data-example="AS577"><span>Bell Canada</span><strong>AS577</strong></button>
-      <button type="button" data-example="AS5769"><span>Vidéotron</span><strong>AS5769</strong></button>
-    </aside>
+      <h2 id="example-title">Explore live Canadian announcements</h2>
+      <button type="button" data-snapshot="AS852"><span>TELUS</span><strong>AS852</strong></button>
+      <button type="button" data-snapshot="AS577"><span>Bell Canada</span><strong>AS577</strong></button>
+      <button type="button" data-snapshot="AS5769"><span>Vidéotron</span><strong>AS5769</strong></button>
+    <p class="aside-note">Choose a network to see its address blocks, then pick a block to follow its paths. Live requests go to RIPEstat.</p></aside>
   </div>
 </header>
-<main class="wrap" id="lookup">
-  <section class="panel lookup-panel" aria-labelledby="query-title">
-    <div class="section-head"><h2 id="query-title">Look up a network</h2><a id="source-request" class="quiet" href="https://stat.ripe.net/" target="_blank" rel="noopener">Open RIPEstat <span aria-hidden="true">↗</span></a></div>
+<main class="wrap">
+  <section class="choices" aria-label="Ways to explore">
+    <article><h3>How did YouTube traffic change course?</h3><p>Step through six moments in 2008. Follow one address as two networks announce the same block.</p><a href="./youtube-2008/">Start the replay · no lookup needed</a></article>
+    <article><h3>How many paths lead to one address?</h3><p>Try a public DNS address. Each line shows a chain of networks reported by a routing observer.</p>
+      <div class="quick"><button class="chip" data-snapshot="1.1.1.1">Cloudflare · 1.1.1.1</button><button class="chip" data-snapshot="8.8.8.8">Google · 8.8.8.8</button><button class="chip" data-snapshot="2620:fe::fe">Quad9 · IPv6</button></div></article>
+    <article><h3>Looking for Canadian providers?</h3><p><a href="https://coolcode.ca/asn-canada/?network=852">ASN Canada</a> lists Canadian registrations and counts their addresses. Here you can follow announcements worldwide. For actual test packets, try <a href="https://coolcode.ca/atlas-canada/">Atlas Canada</a>.</p></article>
+  </section>
+  <section id="lookup" class="panel lookup-panel" aria-labelledby="query-title">
+    <div class="section-head"><h2 id="query-title">Who announced an address over time?</h2><a id="source-request" class="quiet" href="https://stat.ripe.net/" target="_blank" rel="noopener">Open RIPEstat <span aria-hidden="true">↗</span></a></div>
+    <p class="note">A network number (ASN) identifies a routing network. A prefix is a block of addresses. Try a history lookup using the dates below.</p>
+    <div class="quick"><button class="chip" data-example="1.1.1.0/24">Cloudflare block</button><button class="chip" data-example="8.8.8.8">Google DNS</button><button class="chip" data-example="AS852">TELUS · AS852</button><button class="chip" data-example="AS577">Bell · AS577</button></div>
     <form id="form" role="search">
       <div class="inputs">
         <label class="resource">ASN, IP, or CIDR prefix<input id="resource" type="search" placeholder="AS852 or 23.17.0.0/16" required maxlength="64" spellcheck="false" autocomplete="off"></label>
@@ -52,13 +60,13 @@
         <label>At least <select id="peers"><option value="10">10 peers</option><option value="5">5 peers</option><option value="1">1 peer</option><option value="50">50 peers</option></select></label>
       </details>
       <div class="snapshot-controls">
-        <div><h3>Inspect BGP paths</h3><p class="note" id="snapshot-hint">An IP or prefix can use the latest snapshot or a day at 00:00 UTC. An ASN lists its latest observed prefixes.</p></div>
+        <div><h3>What paths did observers see on one day?</h3><p class="note" id="snapshot-hint">An IP or prefix can use the latest snapshot or a day at 00:00 UTC. An ASN lists its latest observed prefixes.</p></div>
         <label class="prefix-choice">Snapshot date (optional)<input id="snapshot-date" type="date" aria-describedby="snapshot-hint"></label>
         <button id="inspect" type="button" class="secondary">Inspect BGP snapshot</button>
       </div>
     </form>
     <p class="privacy">Lookups send the public network identifier and dates directly to RIPEstat.</p>
-    <p id="status" role="status" aria-live="polite">Enter an address, prefix, or ASN above to get started.</p>
+    <p id="status" role="status" aria-live="polite">Choose an example or enter your own address.</p>
     <div class="recovery" id="recovery" hidden><a id="raw-link" href="https://stat.ripe.net/" target="_blank" rel="noopener">Open exact RIPEstat JSON ↗</a></div>
     <div class="import"><label class="quiet" for="import-file">Open saved RIPEstat JSON</label><input id="import-file" class="sr-only" type="file" accept=".json,application/json"></div>
   </section>
@@ -72,36 +80,37 @@
   </section>
   <section id="results" aria-labelledby="results-title" hidden>
     <div class="section-head results-head">
-      <div><p class="mono eyebrow">ROUTING HISTORY</p><h2 id="results-title"></h2><p id="result-dates"></p></div>
+      <div><p class="mono eyebrow">ROUTING HISTORY</p><h2 id="results-title" tabindex="-1"></h2><p id="result-dates"></p></div>
       <div class="result-actions"><button type="button" id="copy" class="secondary">Copy link</button><button type="button" id="export" class="secondary">Export CSV</button></div>
     </div>
     <div id="stats" class="stats"></div>
     <div class="panel prefix-panel">
       <div class="section-head prefix-head"><h3>Prefix timeline</h3><label class="prefix-choice">Choose a prefix<select id="prefix"></select></label><button type="button" id="inspect-prefix" class="secondary">Inspect latest paths</button></div>
-      <p id="prefix-summary" class="note"></p>
+      <div id="highlights" class="quick"></div><p id="prefix-summary" class="note"></p>
       <figure class="graph">
         <canvas id="chart" aria-describedby="chart-caption"></canvas>
         <figcaption id="chart-caption">Bars show the intervals when RIS peers observed an origin. The table below has the exact timestamps and visibility.</figcaption>
       </figure>
       <ul id="legend" aria-label="Timeline origins"></ul>
+      <p class="note">Each interval is a period in the collector record. A change in visibility can start a new interval even when the same network keeps announcing the block. View paths requests a snapshot from RIPEstat at the interval start, including for an imported report. Check the returned time because the source samples at intervals.</p>
       <div class="section-head table-head"><h3 id="table-title">Observed intervals</h3><p id="interval-count" class="note"></p></div>
       <div class="table-wrap" tabindex="0" aria-labelledby="table-title">
-        <table><thead><tr><th scope="col">Origin ASN</th><th scope="col">From (UTC)</th><th scope="col">Through (UTC)</th><th scope="col">Visibility</th><th scope="col">Peers seeing</th></tr></thead><tbody id="intervals"></tbody></table>
+        <table><thead><tr><th scope="col">Origin ASN</th><th scope="col">From (UTC)</th><th scope="col">Through (UTC)</th><th scope="col">Visibility</th><th scope="col">Peers seeing</th><th scope="col">Paths at start</th></tr></thead><tbody id="intervals"></tbody></table>
       </div>
       <button type="button" id="more" class="secondary" hidden>Show more intervals</button>
     </div>
     <div id="messages" class="messages" hidden></div>
   </section>
   <section id="method" class="method">
-    <h2>Reading the routing record</h2>
+    <h2>Reading the routing record</h2><p>Networks use BGP to tell each other which address blocks they can reach. The network at the end of an advertised path is its origin. An announcement alone cannot establish ownership, physical location or the journey of a particular packet.</p>
     <div class="method-grid">
-      <article><h3>What collectors saw</h3><p>RIPEstat groups observed announcements by prefix and origin ASN. Visibility is the share of RIS full-feed peers that saw the origin at that time. Overlapping origins can appear in the same period.</p></article>
+      <article><h3>What collectors saw</h3><p>RIPEstat groups observed announcements by prefix and origin ASN. Visibility measures how many participating networks with full routing feeds saw the origin. A reading of 80% means eight in ten of those observers, regardless of how many people were online. Overlapping origins can appear in the same period.</p></article>
       <article><h3>What a gap means</h3><p>A gap can reflect collector coverage or the minimum peer setting. Use traceroutes for packet geography and treat route visibility as a sample of the global BGP system.</p></article>
       <article><h3>Follow the source</h3><p><a href="https://ris.ripe.net/">RIPE RIS</a> publishes <a href="https://stat.ripe.net/docs/data-api/api-endpoints/routing-history.html">Routing History</a>, <a href="https://stat.ripe.net/docs/data-api/api-endpoints/bgp-state.html">BGP State</a>, and <a href="https://stat.ripe.net/docs/data-api/api-endpoints/announced-prefixes.html">Announced Prefixes</a>. RPKI Guard checks whether the origin and prefix pair is authorized today. Use is subject to the <a href="https://www.ripe.net/about-us/legal/ripestat-service-terms-and-conditions/">RIPEstat terms</a>.</p></article>
     </div>
   </section>
   <noscript><p class="panel">Enable JavaScript to explore timelines, or open <a href="https://stat.ripe.net/">RIPEstat</a> directly.</p></noscript>
 </main>
-<footer class="footer"><div class="wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="https://github.com/jsdyer/routearchaeologist">Source code ↗</a> <a href="https://coolcode.ca/report/?tool=routearchaeologist" referrerpolicy="no-referrer">Report an issue</a></div></footer>
+<footer class="footer"><div class="wrap">No account · No tracking · Official sources</div><div class="wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="https://github.com/jsdyer/routearchaeologist">Source code ↗</a> <a href="https://coolcode.ca/report/?tool=routearchaeologist" referrerpolicy="no-referrer">Report an issue</a></div></footer>
 </body>
 </html>

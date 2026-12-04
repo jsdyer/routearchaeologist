@@ -130,3 +130,54 @@ th { color: var(--muted); background: #eef0de; }
   .hero h1 { font-size: clamp(2.4rem, 11vw, 3.3rem); }
   .section-head .quiet { margin-top: .1rem; }
 }
+
+/* Explore an incident or start with a live network. */
+.hero { padding-block: 2rem; }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 5.3rem); }
+.intro { max-width: 42rem; margin-top: 1rem; }
+.intro a { color: var(--signal); font-weight: bold; }
+.aside-note { margin-top: .7rem; font-size: .85rem; color: #d7dfd0; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-bottom: 1.4rem; }
+.choices article { border-top: 3px solid #42634a; padding: 1rem; background: var(--sheet); }
+.choices p, .lookup-panel > .note { margin-block: .6rem; }
+.choices a { font-weight: 650; }
+.chip { min-height: 2.25rem; }
+.footer .wrap { flex-wrap: wrap; }
+.inputs input, .paths input, .paths select { max-width: 100%; min-width: 0; }
+.inputs input[type=date] { width: 100%; }
+.paths { margin-block: 1rem; }
+.paths .note { margin-top: .6rem; }
+.comparison { padding: .75rem 1rem 1rem; background: #e9eddf; margin: 1rem 0; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .6rem; }
+.chain a { background: white; padding: .32rem .45rem; font: .83rem var(--mono); }
+.chain a.common, .path button[aria-pressed=true], .replay a[aria-current] { background: #23513f; color: white; }
+.path { padding: .4rem 0 1rem; border-top: 1px solid var(--edge); margin-top: .75rem; }
+.meter { margin-top: .55rem; background: #dbe3d3; }
+.meter span { display: block; min-width: 1px; height: .55rem; background: #397052; }
+
+/* All six steps remain readable in source order without scripting. */
+.story { max-width: 900px; }
+.story h1 { font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1; letter-spacing: -.055em; margin: .4rem 0 1rem; }
+.story > p, .step p { margin-block: .75rem; }
+.replay { margin-block: 1.4rem; scroll-margin: .6rem; }
+.replay .section-head { align-items: center; }
+.replay nav { margin: 0; }
+.replay nav a { text-decoration: none; display: grid; place-items: center; }
+.step { border-top: 1px solid var(--edge); margin-top: 1rem; padding-top: .2rem; }
+.step h2 { font-size: clamp(1.5rem, 4vw, 2rem); }
+.range { margin: .7rem 0; }
+.range-text { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .5rem; }
+.range-text span { font: .82rem var(--mono); }
+.range small { color: var(--muted); }
+.range.best small { color: #193f2f; font-weight: bold; }
+.track { position: relative; height: 1.24rem; background: repeating-linear-gradient(to right,#e4e8d9 0 calc(25% - 1px),#adb99e calc(25% - 1px) 25%); margin-top: .18rem; }
+.track span { position: absolute; height: 100%; background: #277354; }
+.range[data-network="Pakistan Telecom"] .track span { background: #aa4d29; }
+.excluded .track span { background: repeating-linear-gradient(135deg,#949982 0 2px,transparent 2px 5px); }
+.step[style] .track::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: var(--address); width: 3px; background: #131a17; box-shadow: 0 0 0 1.5px white; }
+#experiment { border-top: 1px solid var(--edge); margin-top: .85rem; }
+#decision { margin: .8rem 0 .4rem; padding: .75rem; background: #e0ead0; font-weight: bold; }
+#address { max-width: 100%; }
+#filter input { min-height: auto; }
+.replay button:disabled { cursor: default; }
+.comparison > b { display: block; margin-top: .8rem; font-size: .85rem; }
