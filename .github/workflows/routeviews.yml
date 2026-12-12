@@ -1,0 +1,44 @@
+name: Refresh RouteViews observations
+on:
+  schedule:
+    - cron: '17 10 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: routeviews-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Refresh RouteViews observations
+        env:
+          ROUTEVIEWS_API_KEY: ${{ secrets.ROUTEVIEWS_API_KEY }}
+        run: python3 scripts/routeviews.py
+      - name: Validate observations and build site
+        run: |
+          python3 -m unittest discover -s tests
+          python3 scripts/build.py
+      - name: Retain snapshots and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add web/collectors/history.json web/collectors/status.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Save verified snapshots of aggregate RouteViews observations'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main
