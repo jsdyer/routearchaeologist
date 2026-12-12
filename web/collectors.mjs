@@ -14,6 +14,10 @@ const label = (name) => {
   const cc = data.countries[name];
   return name + (cc ? ' · ' + region.of(cc) : '');
 };
+function shortName(name) {
+  const cc=data.countries[name];
+  return name.replace(/^route-views\./,'')+(cc?' · '+cc:'');
+}
 function html(tag,text,style) {
   const el=document.createElement(tag);
   el.textContent=text;
@@ -159,6 +163,7 @@ function list() {
   $('rvRows').replaceChildren(fragment);
   $('rvRows').scrollTop=scroll;
   if(active) Array.from($('rvRows').querySelectorAll('button')).find(b=>b.dataset.rvPick===active)?.focus({preventScroll:true});
+  $('rvSelection').textContent='A · '+label(currentPair.A)+'   /   B · '+label(currentPair.B);
   $('rvOtherTitle').textContent=family()+' · '+day;
   $('rvMatches').textContent=matched+' of '+all.length+' reporting collectors. '+(matched?'Choose A or B beside any row to change the chart.':'Try a shorter term or another date.');
 }
@@ -210,10 +215,27 @@ function initialize(payload) {
   dates=Object.keys(data.observations).sort();
   names=[...new Set(dates.flatMap(day=>Object.keys(data.observations[day])))].sort();
   if (names.length < 2 || dates.length < 2) throw Error('archive');
+  const narrow=matchMedia('(max-width: 810px)');
+  const menuLabels=()=>{
+    for (const side of ['A','B']) {
+      const menu=$('rv'+side),old=menu.value;
+      menu.replaceChildren(...names.map(n=>{
+        const option=new Option(narrow.matches ? shortName(n) : label(n),n);
+        option.title=label(n);
+        return option;
+      }));
+      if (names.includes(old)) menu.value=old;
+    }
+  };
+  menuLabels();
+  narrow.addEventListener('change',menuLabels);
+  $('rvReturn').onclick=()=>{
+    $('rvComparison').focus({preventScroll:true});
+    $('rvComparison').scrollIntoView({block:'start'});
+  };
   $('rvMeasure').replaceChildren(...metrics.map((m,i)=>new Option(m[1],i)));
   for (const side of ['A','B']) {
     const menu=$('rv'+side);
-    menu.replaceChildren(...names.map(n=>new Option(label(n),n)));
     menu.onchange=()=>choose(side,menu.value);
   }
   $('rvMeasure').onchange=()=>{ $('rvTarget').value=metrics[Number($('rvMeasure').value)][2]; rebuild(); };
@@ -240,8 +262,9 @@ function initialize(payload) {
     preset(0);
     const result=firstMeeting(points,'a',1000000);
     if(result>=0) go(result);
+    $('rvReturn').click();
   };
-  $('rvV6').onclick=()=>preset(1);
+  $('rvV6').onclick=()=>{preset(1); $('rvReturn').click();};
   $('rvMix').onclick=()=>{
     let options=ranking(data,dates[selected()],metric).filter(x=>x.count>0);
     if (options.length<2) options=names.map(name=>({name}));

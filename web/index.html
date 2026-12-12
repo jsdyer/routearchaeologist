@@ -53,7 +53,7 @@
         <label>Collector B<select id="rvB"></select></label>
       </div>
       <div class="quick"><span>Explore</span><button class="chip" id="rvMillion">1M IPv4 prefixes</button><button class="chip" id="rvV6">IPv6 growth</button><button class="chip" id="rvMix">Surprise me</button></div>
-      <div class="rvResults">
+      <div class="rvResults" id="rvComparison" tabindex="-1" aria-label="Selected counts and history">
         <div class="rvSide"><span id="rvNameA"></span><strong id="rvValueA"></strong><small id="rvDiffA"></small></div>
         <div class="rvSide"><span id="rvNameB"></span><strong id="rvValueB"></strong><small id="rvDiffB"></small></div>
       </div>
@@ -75,6 +75,10 @@
       <div class="section-head"><h3 id="rvOtherTitle">All collectors</h3><button class="secondary" id="rvCSV">Download comparison CSV</button></div>
       <label>Filter by collector or country<input id="rvFind" type="search" placeholder="Try Brazil or Sydney" autocomplete="off"></label>
       <p class="privacy" id="rvMatches" role="status"></p>
+      <div class="rvRankChoice">
+        <p id="rvSelection" role="status"></p>
+        <button class="chip" id="rvReturn">View chart ↑</button>
+      </div>
       <div id="rvRows"></div>
     </div>
     <section id="rvMethod">

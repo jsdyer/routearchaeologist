@@ -74,3 +74,10 @@
  #rv .rvControls select {margin:0;font-size:.94rem}
  #rv .rvControls option {font-size:1rem}
 }
+.rvRankChoice {display:flex;align-items:center;justify-content:space-between;gap:.35rem .75rem;flex-wrap:wrap;margin-top:.8rem}
+#rvSelection {font:.81rem/1.5 var(--mono);white-space:pre-wrap}
+#rvComparison {scroll-margin-top:5.5rem}
+@media(max-width:810px) {
+ #rv .rvControls label {font-size:.74rem}
+ .rvLine .chip {min-height:2.64rem}
+}
