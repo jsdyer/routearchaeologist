@@ -1,7 +1,7 @@
 {
   "id": "routearchaeologist",
   "title": "Route Archaeologist",
-  "description": "Replay the 2008 YouTube routing incident and explore which networks announced an address. Compare observed BGP paths and follow changes over time.",
+  "description": "Compare internet routing tables over time, replay the 2008 YouTube incident and see which networks announced an address.",
   "category": "liminal-tools",
   "tags": [
     "bgp",
@@ -13,7 +13,11 @@
     "route history",
     "YouTube outage",
     "IP prefixes",
-    "RIPE RIS"
+    "RIPE RIS",
+    "RouteViews",
+    "routing table growth",
+    "IPv6",
+    "collectors"
   ],
   "icon": "route",
   "url": "/routearchaeologist/",
@@ -21,8 +25,9 @@
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "live",
-    "detail": "RIPEstat supplies historical route observations for your selected dates."
+    "mode": "mixed",
+    "detail": "RIPEstat supplies live lookups. Saved RouteViews observations compare IPv4 and IPv6 prefixes and peers across collectors at midnight UTC.",
+    "cadence": "Weekly collector checks"
   },
   "use_cases": [
     {

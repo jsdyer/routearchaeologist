@@ -21,6 +21,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test routing charts and capture checks
+        run: |
+          node --test tests/*.test.mjs
+          python3 -m unittest discover -s tests
       - name: Build the static application
         run: |
           if test -f requirements.txt; then

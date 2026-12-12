@@ -1,7 +1,7 @@
 # Route Archaeologist
 
 <!-- coolcode:guide -->
-Replay the 2008 YouTube incident and watch two networks announce the same address block. Switch off the smallest routes to see why the answer can differ across networks. For a live example, select a public DNS address and compare two paths. ASN Canada lists Canadian registrations and counts their addresses. Route Archaeologist follows routing announcements worldwide.
+Replay the 2008 YouTube incident and watch two networks announce the same address block. Switch off the smallest routes to see why the answer can differ across networks. For a live example, select a public DNS address and compare two paths. Compare collectors shows how many address blocks each observed. Choose 1M IPv4 prefixes to see the first saved sample over a million at LINX and in Singapore. Try a different target, then switch to IPv6 or count the peers supplying each view.
 <!-- /coolcode:guide -->
 
 [CoolCode.ca/routearchaeologist](https://coolcode.ca/routearchaeologist/) is a browser explorer for the BGP history of public IP addresses, CIDR prefixes and ASNs. Start with TELUS AS852, Bell Canada AS577 or Vidéotron AS5769, or enter a network and a UTC date range. Choose among the returned prefixes to inspect an origin timeline. Shortcuts find the block with the most observed origins or intervals in the returned data. Select View paths on an interval to request a snapshot at its start and check the actual timestamp returned. The app compares observed origins and visibility and exports the selected prefix's intervals as CSV.
@@ -14,6 +14,20 @@ Use **Inspect BGP snapshot** to see the recorded origins and AS paths for an IP 
 
 [ASN Canada](https://coolcode.ca/asn-canada/) is a Canadian registration and address directory. [Atlas Canada](https://coolcode.ca/atlas-canada/) follows measured traceroutes. Here the live path view compares advertised AS sequences, counts reporting collector sessions and highlights the exact ending two sequences share. Repeated entries are preserved. Length counts AS entries, including repeats. A session may appear under more than one path. These counts cannot measure traffic or physical distance.
 
+## Compare collector histories
+
+Open [Compare collectors](https://coolcode.ca/routearchaeologist/?view=collectors) for a local comparison of two RouteViews perspectives. The first saved IPv4 samples at or above one million prefixes are 1,003,388 at LINX on 1 July 2024 and 1,000,721 in Singapore on 1 October 2024. Actual crossings can fall between sample dates. Choose your own milestone, play through the dates, click a point, select a country’s collectors in the ranked list or save the comparison as a link or CSV. The date slider moves one observation at a time. The chart uses elapsed time.
+
+The [University of Oregon RouteViews Project](https://www.routeviews.org/) publishes aggregate [time series](https://api.routeviews.org/timeseries/?date=2026-12-08) and a [collector directory](https://api.routeviews.org/collector/). Join each time series row’s `collector` to directory `name` and retain its UTC date. Country labels reflect directory metadata at the latest check. Counts describe each collector’s perspective. A prefix can be visible in many views. Peer counts may include several connections from the same network. A change in coverage may reflect contributors joining or leaving. These are unsuitable measures of traffic volume or access quality.
+
+A sample includes only rows stamped exactly 00:00:00 UTC on that date. Even a few seconds of offset can leave a gap. Zeros stay zero. In the CSV, an empty field means a missing observation. The project stores no per-peer information in the RouteViews archive. Saved observations live in `web/collectors/history.json`, with counts ordered by IPv4 prefixes, IPv6 prefixes, IPv4 peers and IPv6 peers. The separate `web/collectors/status.json` records the last successful check, available date range and collector count on the latest day.
+
+### Refresh the observations
+
+Set `ROUTEVIEWS_API_KEY` in the repository's GitHub Actions secrets. The trusted main branch workflow **Refresh RouteViews observations** checks the [RouteViews API](https://api.routeviews.org/docs/) every Wednesday at 10:17 UTC or via **Run workflow**. It passes the key in the Api-Key header. Directories and dated aggregate tables are the only inputs. No visitor query goes to RouteViews. The collector adds a recent midnight observation and checks any earlier dates due under the sampling settings. When validation succeeds it saves the tables and dispatches the existing Pages build. An error leaves the published archive intact.
+
+To change sampling, edit `web/collectors/settings.json`. `startYear` starts quarterly checks on the first of January, April, July and October, and `monthlyFrom` starts monthly checks. For instance, set `monthlyFrom` to 2024 to fill in the intervening months from that year. Each run checks up to `maxBackfill` (1 to 80) previously untested earlier dates. Dates without matching midnight records are listed in `checkedDates` so the next run can move on. To retry a missing historical date, remove it from that list. Keep existing observations. New collector names are picked up automatically. Commit the settings and run the refresh from main. With the secret set privately in your environment, run `python3 scripts/routeviews.py` for a local refresh.
+
 ## Expand or customize
 
 Edit the named examples in `web/index.html`. The `data-snapshot` buttons request the latest paths or announced prefixes. The `data-example` buttons use the selected history dates. The replay uses the sourced event sequence and ranges in `web/youtube.json`, static markup in `scripts/build.py` and example address controls in `web/replay.mjs`. Keep the selected address within the original /22 when editing those controls. Rebuild and test before publishing to main. GitHub Pages deploys the generated site, including its sitemap.
@@ -22,12 +36,12 @@ Edit the named examples in `web/index.html`. The `data-snapshot` buttons request
 
 ```sh
 python3 scripts/build.py
-node --test tests/data.test.mjs
+node --test tests/*.test.mjs
 python3 -m unittest discover -s tests
 python3 -m http.server 8000 --directory dist
 ```
 
-Open http://localhost:8000/ after starting the server. The build copies the static application to `dist/`. All app assets use relative URLs. Live lookups go directly from the browser to RIPEstat on submission or when following a shared lookup URL. No API key, application server, or scheduled dataset download is required. The UI can also open an original Routing History JSON response saved on your device. Imported files stay in the browser.
+Open http://localhost:8000/ after starting the server. The build copies the static application to `dist/`. All app assets use relative URLs. Live lookups go directly from the browser to RIPEstat on submission or when following a shared lookup URL. The RIPEstat view needs no API key. The collector view uses the saved archive and can be built offline. The UI can also open an original Routing History JSON response saved on your device. Imported files stay in the browser.
 
 ## Data and interpretation
 

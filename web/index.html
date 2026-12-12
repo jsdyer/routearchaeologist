@@ -4,18 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17201c">
-  <meta name="description" content="Replay the 2008 YouTube routing incident, compare public BGP paths and see which networks announced an IP range over time.">
+  <meta name="description" content="Replay the 2008 YouTube routing incident, compare RouteViews collector histories and follow public BGP paths over time.">
   <title>Route Archaeologist · Explore BGP paths and routing history</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./collectors.css">
   <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./collectors.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/routearchaeologist/">
 </head>
 <body>
 <a class="skip" href="#lookup">Skip to lookup</a>
 <header class="mast">
-  <div class="wrap nav"><a href="https://coolcode.ca/" class="brand">Cool<span>Code</span>.ca</a><a href="#method" class="nav-link">Sources & method</a></div>
-  <div class="wrap hero">
+  <div class="wrap nav"><a href="https://coolcode.ca/" class="brand">Cool<span>Code</span>.ca</a><a href="#method" class="nav-link" id="methodLink">Sources & method</a></div>
+  <nav class="wrap rvNav" aria-label="Route Archaeologist views">
+    <a href="./" id="rvBack" aria-current="page">Network lookup</a>
+    <a href="?view=collectors" id="rvOpen">Compare collectors</a>
+    <a href="./youtube-2008/">2008 replay</a>
+  </nav>
+  <div class="wrap hero" id="lookupHero">
     <div class="hero-copy">
       <p class="mono eyebrow">INTERNET ROUTING · RIPE RIS</p>
       <h1>Route<br class="title-break"> Archaeologist</h1>
@@ -28,8 +35,57 @@
       <button type="button" data-snapshot="AS5769"><span>Vidéotron</span><strong>AS5769</strong></button>
     <p class="aside-note">Choose a network to see its address blocks, then pick a block to follow its paths. Live requests go to RIPEstat.</p></aside>
   </div>
+  <div class="wrap rvHero" hidden id="rvHero"><h1>Route Archaeologist <span class="mono">· RouteViews</span></h1></div>
 </header>
 <main class="wrap">
+<section id="rv" aria-labelledby="rvTitle" hidden>
+  <div class="section-head">
+    <h2 id="rvTitle">How many routes did each collector see?</h2>
+    <a id="rvLink" class="quiet" href="?view=collectors">Link to this comparison</a>
+  </div>
+  <p class="rvLead">A collector records the address blocks announced to it. Count those blocks (prefixes) or the connections supplying them (peers).</p>
+  <p id="rvStatus" role="status">Opening saved observations…</p>
+  <div id="rvReady" hidden>
+    <div class="panel">
+      <div class="rvControls">
+        <label>Count<select id="rvMeasure"></select></label>
+        <label>Collector A<select id="rvA"></select></label>
+        <label>Collector B<select id="rvB"></select></label>
+      </div>
+      <div class="quick"><span>Explore</span><button class="chip" id="rvMillion">1M IPv4 prefixes</button><button class="chip" id="rvV6">IPv6 growth</button><button class="chip" id="rvMix">Surprise me</button></div>
+      <div class="rvResults">
+        <div class="rvSide"><span id="rvNameA"></span><strong id="rvValueA"></strong><small id="rvDiffA"></small></div>
+        <div class="rvSide"><span id="rvNameB"></span><strong id="rvValueB"></strong><small id="rvDiffB"></small></div>
+      </div>
+      <div id="rvChart"><svg id="rvPlot" role="img" aria-label="Two collector histories over time"></svg></div>
+      <div class="rvScrub"><button class="primary" id="rvPlay">Play</button><input type="range" min="0" step="1" id="rvRange" aria-label="Move through the observations"><label>UTC date<select id="rvDate"></select></label></div>
+      <p id="rvCaption" aria-live="polite"></p>
+      <p class="privacy">Select any point on the chart or drag the date slider. Lines join saved samples only. Gaps mean that a reading is missing. A zero is a reported count.</p>
+      <div class="rvMilestone">
+        <div>
+          <h3>Which sample first reached your target?</h3>
+          <p id="rvMilestoneNote">Pick a count to find each collector’s first saved reading at or above it.</p>
+        </div>
+        <form id="rvTargetForm"><label>Target count<input type="number" min="1" max="1000000000" step="1" required id="rvTarget"></label><button class="secondary">Find dates</button></form>
+      </div>
+      <div class="quick" id="rvMilestones" aria-live="polite"></div>
+      <p class="privacy">Select a result to visit that reading. If a collector was already above the target when our series began, its earlier crossing date is unknown.</p>
+    </div>
+    <div class="panel rvOthers">
+      <div class="section-head"><h3 id="rvOtherTitle">All collectors</h3><button class="secondary" id="rvCSV">Download comparison CSV</button></div>
+      <label>Filter by collector or country<input id="rvFind" type="search" placeholder="Try Brazil or Sydney" autocomplete="off"></label>
+      <p class="privacy" id="rvMatches" role="status"></p>
+      <div id="rvRows"></div>
+    </div>
+    <section id="rvMethod">
+      <h3>What counts here?</h3>
+      <p>A prefix is a block of internet addresses. The same block can appear at several collectors, so adding the two counts would double-count routes. A peer shares its view of the routing table. Several connections may come from one network.</p>
+      <p>Each sample uses records stamped exactly 00:00:00 UTC. Some collectors report at other times or provide only one address family. Country labels come from the current collector directory. A sudden jump can reflect a change in who reports. These counts cannot measure traffic, users or service quality.</p>
+      <p>Data from the University of Oregon <a href="https://www.routeviews.org/">RouteViews Project</a>. <a id="rvSource" href="https://api.routeviews.org/timeseries/">Selected date at RouteViews</a> · <a href="https://api.routeviews.org/collector/">Collector directory</a> · <a href="https://api.routeviews.org/docs/">API guide</a>.</p>
+    </section>
+  </div>
+</section>
+<div id="lookupContent">
   <section class="choices" aria-label="Ways to explore">
     <article><h3>How did YouTube traffic change course?</h3><p>Step through six moments in 2008. Follow one address as two networks announce the same block.</p><a href="./youtube-2008/">Start the replay · no lookup needed</a></article>
     <article><h3>How many paths lead to one address?</h3><p>Try a public DNS address. Each line shows a chain of networks reported by a routing observer.</p>
@@ -110,6 +166,7 @@
     </div>
   </section>
   <noscript><p class="panel">Enable JavaScript to explore timelines, or open <a href="https://stat.ripe.net/">RIPEstat</a> directly.</p></noscript>
+</div>
 </main>
 <footer class="footer"><div class="wrap">No account · No tracking · Official sources</div><div class="wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="https://github.com/jsdyer/routearchaeologist">Source code ↗</a> <a href="https://coolcode.ca/report/?tool=routearchaeologist" referrerpolicy="no-referrer">Report an issue</a></div></footer>
 </body>

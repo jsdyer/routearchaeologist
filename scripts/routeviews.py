@@ -13,7 +13,7 @@ from urllib.parse import urljoin, urlsplit
 OUT = Path(__file__).resolve().parents[1] / 'web' / 'collectors'
 BASE = 'https://api.routeviews.org/'
 METRICS = ('ipv4_prefix_count', 'ipv6_prefix_count', 'ipv4_peer_count', 'ipv6_peer_count')
-NAME = re.compile(r'[a-zA-Z0-9._-]{1,64}')
+NAME = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}')
 LIMIT = 512000
 
 
@@ -100,6 +100,8 @@ def update(now, key, settings, previous):
         raise Problem('Older than the saved edition')
     days[latest] = current
     sampled = set(previous.get('checkedDates', []))
+    if type(settings["maxBackfill"]) is not int or not 1 <= settings["maxBackfill"] <= 80:
+        raise Problem("Choose a historical batch size from 1 to 80")
     backfill = [d for d in schedule(today, settings['startYear'], settings['monthlyFrom']) if d < latest and d not in sampled and d not in days]
     for i, day in enumerate(reversed(backfill[-settings['maxBackfill']:]), 1):
         observation = prepare(rows('timeseries/?date=' + day, key), day)

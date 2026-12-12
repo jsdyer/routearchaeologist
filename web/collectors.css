@@ -1,0 +1,76 @@
+.rvNav {display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.75rem}
+.rvNav a {border:1px solid #637b69;color:#e8edde;font:600 .83rem var(--mono);padding:.63rem .8rem;text-decoration:none}
+.rvNav a[aria-current="page"], .rvNav a:hover {color:var(--ink);background:var(--signal)}
+.rvHero {padding-block:1.3rem}
+.rvHero .mono {font-size:.8rem;vertical-align:middle;color:var(--signal);letter-spacing:.08em}
+.rvHero h1 {font-size:clamp(1.5rem,3.2vw,3.4rem);letter-spacing:-.065em;line-height:1;margin:.6rem 0 0}
+#rv {overflow-wrap:anywhere}
+#rv .rvLead {max-width:78ch;margin-top:.65rem}
+#rvStatus {font:.8rem/1.6 var(--mono);color:var(--muted);margin:.65rem 0 1.2rem}
+.rvControls {display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:.75rem}
+#rv label {display:block;min-width:0;font:600 .8rem/1.4 var(--mono);color:var(--muted)}
+#rv select,#rv input {display:block;width:100%;min-width:0;margin-top:.27rem;font:400 1rem var(--sans)}
+.rvResults {display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 .4rem}
+.rvSide {border-top:4px solid #06624f;color:#06624f;padding-top:.55rem;min-width:0}
+.rvSide+.rvSide {border-top:4px dashed #a4380e;color:#a4380e}
+.rvSide span {font:600 .85rem/1.4 var(--mono)}
+.rvSide strong {display:block;line-height:1.15;letter-spacing:-.05em;font-size:clamp(1.35rem,4.2vw,3rem);font-variant-numeric:tabular-nums}
+.rvSide small {color:var(--muted);display:block;line-height:1.4;margin-top:.26rem}
+#rvPlot {width:100%;height:clamp(185px,28vw,295px);display:block;cursor:crosshair;overflow:visible}
+#rvPlot text {fill:var(--muted);font:12px var(--mono)}
+.rvScrub {display:grid;grid-template-columns:6rem minmax(5rem,1fr) 10rem;align-items:end;gap:1.2rem}
+#rv input[type="range"] {cursor:pointer;padding:0;border:0;background:transparent;accent-color:#06624f}
+#rvCaption {background:#e5ebd6;color:#2a4233;font-weight:600;margin-top:1rem;padding:.75rem 1rem}
+.rvMilestone {display:flex;gap:1rem;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-top:1rem;border-top:1px solid #abb89e;padding-top:1rem}
+#rvMilestoneNote {margin-top:.4rem;font-size:.93rem}
+#rvTargetForm {display:flex;gap:.6rem;align-items:end}
+#rvTargetForm .secondary {min-height:2.78rem;flex-shrink:0}
+#rvTarget {max-width:10rem}
+#rvMilestones .chip {padding:.62rem .8rem}
+.rvOthers {margin:1rem 0}
+.rvOthers label {max-width:35rem;margin-top:1rem}
+#rvRows {max-height:25rem;overflow:auto;margin-top:.6rem}
+.rvLine {display:grid;grid-template-columns:minmax(0,1fr) 2.4rem 2.4rem;align-items:center;gap:.55rem;border-bottom:1px solid var(--edge);padding:.4rem .3rem .4rem 0}
+.rvLine div:first-child {font:.86rem/1.4 var(--mono);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.13rem .4rem}
+.rvLine .rvFill {height:.45rem;background:#678e79;flex-basis:auto;margin-top:.2rem}
+.rvLine div:first-child::before {content:"";flex-basis:100%;order:1;height:0}
+.rvLine .rvFill {order:2}
+.rvLine button {min-height:2.4rem}
+.rvLine .chip[aria-pressed=true] {background:#06624f;color:#fff}
+.rvLine .chip:last-child[aria-pressed=true] {background:#a4380e}
+#rvMethod {max-width:80ch;margin:1.5rem 0}
+#rvMethod p {margin:.75rem 0}
+@media(max-width:810px) {
+ .rvControls {grid-template-columns:1fr 1fr}
+ .rvControls label:first-child {grid-column:1/-1}
+}
+@media(max-width:600px) {
+ .rvControls {grid-template-columns:1fr}
+ .rvNav a {padding:.5rem .57rem;font-size:.73rem}
+ .rvHero {padding-block:1.15rem}
+ .rvScrub {grid-template-columns:6rem minmax(0,1fr);gap:.5rem}
+ #rvRange {grid-row:1;grid-column:1/-1}
+ .rvSide span,.rvSide small {font-size:.77rem}
+ .rvSide strong {font-size:clamp(1.18rem,5.5vw,1.82rem)}
+ .rvResults {gap:.6rem}
+ .rvLine div:first-child {font-size:.76rem}
+ .rvLine {gap:.28rem}
+ #rvPlot text {font-size:10px}
+ #rv .quick {gap:.36rem}
+ #rv .quick .chip {min-height:2.4rem}
+ #rvTargetForm {width:100%;gap:.5rem}
+ #rvTargetForm .secondary {padding:.62rem}
+}
+@media(max-width:600px) {
+ .rvHero {padding-block:.82rem}
+ .rvHero h1 {font-size:1.2rem;margin:0}
+ .rvHero .mono {font-size:.68rem;letter-spacing:.01em}
+ .rvNav a {font-size:.7rem;padding:.55rem .4rem}
+ #rvTitle {font-size:1.38rem}
+ #rvStatus {margin:.5rem 0 .9rem}
+ #rv .rvLead {font-size:.93rem}
+ .rvControls {gap:.43rem}
+ #rv .rvControls label {display:grid;grid-template-columns:minmax(5.2rem,23%) minmax(0,1fr);align-items:center}
+ #rv .rvControls select {margin:0;font-size:.94rem}
+ #rv .rvControls option {font-size:1rem}
+}
