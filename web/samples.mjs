@@ -38,3 +38,14 @@ export function csv(points, a, b, metric) {
   return [['utc_date','measure',a,b], ...points.map(p => [p.day,metrics[metric][0],p.a,p.b])]
     .map(row => row.join(',')).join('\r\n') + '\r\n';
 }
+
+// RouteViews supplied the July overlap separately on 29 December 2026.
+// The time series alone does not contain information about shared prefixes.
+export function julyOverlap(point, metric, a, b) {
+  if (metric !== 0 || point.day !== '2024-07-01') return null;
+  const counts = new Map([[a, point.a], [b, point.b]]);
+  const linx = counts.get('route-views.linx'), sg = counts.get('route-views.sg');
+  const common = 989615, onlyLinx = 13773, onlySG = 2330, singlePeer = 7952;
+  if (linx !== common + onlyLinx || sg !== common + onlySG) return null;
+  return {common, onlyLinx, onlySG, singlePeer, linx, adjusted:linx-singlePeer};
+}

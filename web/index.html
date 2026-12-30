@@ -40,10 +40,10 @@
 <main class="wrap">
 <section id="rv" aria-labelledby="rvTitle" hidden>
   <div class="section-head">
-    <h2 id="rvTitle">How many routes did each collector see?</h2>
+    <h2 id="rvTitle">How many prefixes did each collector see?</h2>
     <a id="rvLink" class="quiet" href="?view=collectors">Link to this comparison</a>
   </div>
-  <p class="rvLead">A collector records the address blocks announced to it. Count those blocks (prefixes) or the connections supplying them (peers).</p>
+  <p class="rvLead">A collector records the address blocks its peers announce. Count each distinct block (prefix) once per snapshot, or count the peers contributing to it.</p>
   <p id="rvStatus" role="status">Opening saved observations…</p>
   <div id="rvReady" hidden>
     <div class="panel">
@@ -61,10 +61,30 @@
       <div class="rvScrub"><button class="primary" id="rvPlay">Play</button><input type="range" min="0" step="1" id="rvRange" aria-label="Move through the observations"><label>UTC date<select id="rvDate"></select></label></div>
       <p id="rvCaption" aria-live="polite"></p>
       <p class="privacy">Select any point on the chart or drag the date slider. Lines join saved samples only. Gaps mean that a reading is missing. A zero is a reported count.</p>
+      <section id="rvOverlap" aria-labelledby="rvOverlapTitle" hidden>
+        <p class="mono">1 July 2024 · 00:00 UTC · IPv4 snapshot</p>
+        <h3 id="rvOverlapTitle">Why did only LINX pass a million?</h3>
+        <dl>
+          <div><dt>Seen at both</dt><dd id="rvCommon"></dd></div>
+          <div><dt>Only at LINX</dt><dd id="rvOnlyLinx"></dd></div>
+          <div><dt>Only in Singapore</dt><dd id="rvOnlySG"></dd></div>
+        </dl>
+        <p>Of the prefixes seen only at LINX, <strong id="rvFromPeer"></strong> came from a single peer, AS267613, and no other peer there. What if we set just those aside?</p>
+        <div class="rvExperiment">
+          <button type="button" class="secondary" id="rvExclude" aria-pressed="false">Set those prefixes aside</button>
+          <p id="rvScenario" role="status"></p>
+        </div>
+        <p class="privacy">This exercise changes only the calculation here. The chart and CSV keep the observed totals. A collector’s milestone depends on who shares routes with it and what they send.</p>
+        <details>
+          <summary>Where the counts come from</summary>
+          <p>The RouteViews team compared the two archived routing tables and supplied the overlap and single-peer counts on 29 December 2026. “Only” compares these two snapshots. The time series gives totals and cannot reveal the overlap by itself.</p>
+          <p>Original compressed MRT files · <a href="https://archive.routeviews.org/route-views.linx/bgpdata/2024.07/RIBS/rib.20240701.0000.bz2">LINX (161 MB)</a> · <a href="https://archive.routeviews.org/route-views.sg/bgpdata/2024.07/RIBS/rib.20240701.0000.bz2">Singapore (83 MB)</a></p>
+        </details>
+      </section>
       <div class="rvMilestone">
         <div>
           <h3>Which sample first reached your target?</h3>
-          <p id="rvMilestoneNote">Pick a count to find each collector’s first saved reading at or above it.</p>
+          <p id="rvMilestoneNote">Find each collector’s first saved reading at or above a count. The exact crossing can fall between samples.</p>
         </div>
         <form id="rvTargetForm"><label>Target count<input type="number" min="1" max="1000000000" step="1" required id="rvTarget"></label><button class="secondary">Find dates</button></form>
       </div>
@@ -83,7 +103,9 @@
     </div>
     <section id="rvMethod">
       <h3>What counts here?</h3>
-      <p>A prefix is a block of internet addresses. The same block can appear at several collectors, so adding the two counts would double-count routes. A peer shares its view of the routing table. Several connections may come from one network.</p>
+      <p>RouteViews counts distinct IPv4 prefixes across all peers in one collector’s routing table snapshot (an MRT RIB dump). It reads the snapshot directly, without applying a forwarding-table selection rule.</p>
+      <p>If 40 peers report the same IPv4 prefix, that contributes <strong>1</strong> to <code>ipv4_prefix_count</code> and <strong>40</strong> to <code>ipv4_rib_count</code>. This chart uses the distinct prefix count. The IPv4 peers option counts the contributors. One network may have several connections.</p>
+      <p>Adding two collectors’ totals counts shared prefixes twice. <a href="?view=collectors&amp;date=2024-07-01&amp;target=1000000">Compare the LINX and Singapore snapshots from July 2024</a> to see how much they overlap.</p>
       <p>Each sample uses records stamped exactly 00:00:00 UTC. Some collectors report at other times or provide only one address family. Country labels come from the current collector directory. A sudden jump can reflect a change in who reports. These counts cannot measure traffic, users or service quality.</p>
       <p>Data from the University of Oregon <a href="https://www.routeviews.org/">RouteViews Project</a>. <a id="rvSource" href="https://api.routeviews.org/timeseries/">Selected date at RouteViews</a> · <a href="https://api.routeviews.org/collector/">Collector directory</a> · <a href="https://api.routeviews.org/docs/">API guide</a>.</p>
     </section>

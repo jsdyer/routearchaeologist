@@ -81,3 +81,24 @@
  #rv .rvControls label {font-size:.74rem}
  .rvLine .chip {min-height:2.64rem}
 }
+#rvOverlap {margin:1rem 0;padding:clamp(.8rem,2vw,1.4rem);border:1px solid #abc0ac;background:#edf3e3}
+#rvOverlap .mono {font-size:.8rem;color:#345342}
+#rvOverlap h3 {margin-top:.35rem}
+#rvOverlap dl {display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0}
+#rvOverlap dl div {flex:1 1 10rem;padding:.5rem .75rem;border-left:4px solid var(--ink);background:var(--sheet)}
+#rvOverlap dl div:nth-child(2) {border-color:#06624f}
+#rvOverlap dl div:nth-child(3) {border-color:#a4380e}
+#rvOverlap dd {font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;margin:0}
+#rvOverlap dt {font-size:.88rem}
+#rvOverlap p {max-width:80ch}
+.rvExperiment {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin-top:.75rem}
+#rvScenario {font-weight:650;font-variant-numeric:tabular-nums}
+#rvExclude[aria-pressed="true"] {color:white;background:#06624f}
+#rvOverlap details {font-size:.92rem;margin-top:.8rem}
+#rvOverlap details p {margin-top:.45rem}
+#rvOverlap summary {font-weight:650}
+@media(max-width:610px) {
+ #rvOverlap dl {display:block}
+ #rvOverlap dl div {display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin:.25rem 0;padding:.4rem .5rem}
+ #rvOverlap dd {font-size:1.1rem}
+}

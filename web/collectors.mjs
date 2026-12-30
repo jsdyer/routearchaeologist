@@ -1,4 +1,4 @@
-import {metrics, timeline, ranking, firstMeeting, nearest, formatCount, describe, csv} from './samples.mjs';
+import {metrics, timeline, ranking, firstMeeting, nearest, formatCount, describe, csv, julyOverlap} from './samples.mjs';
 
 const $ = id => document.getElementById(id);
 const origin = new URL('./',location.href);
@@ -167,6 +167,29 @@ function list() {
   $('rvOtherTitle').textContent=family()+' · '+day;
   $('rvMatches').textContent=matched+' of '+all.length+' reporting collectors. '+(matched?'Choose A or B beside any row to change the chart.':'Try a shorter term or another date.');
 }
+function showOverlap(point) {
+  const sample = julyOverlap(point, metric, currentPair.A, currentPair.B);
+  $('rvOverlap').hidden = !sample;
+  if (!sample) return;
+  $('rvCommon').textContent = formatCount(sample.common);
+  $('rvOnlyLinx').textContent = formatCount(sample.onlyLinx);
+  $('rvOnlySG').textContent = formatCount(sample.onlySG);
+  $('rvFromPeer').textContent = formatCount(sample.singlePeer);
+  const button = $('rvExclude');
+  function display(exclude) {
+    button.setAttribute('aria-pressed', String(exclude));
+    const total = exclude ? sample.adjusted : sample.linx;
+    const margin = formatCount(Math.abs(total - 1000000));
+    const equation = exclude ? formatCount(sample.linx)+' − '+formatCount(sample.singlePeer)+' = ' : '';
+    $('rvScenario').textContent = (exclude ? 'LINX example · ' : 'LINX observed · ') +
+      equation + formatCount(total) + ' · ' + margin + (exclude ? ' below' : ' above') + ' one million';
+  }
+  display(false);
+  button.onclick = () => {
+    stop();
+    display(button.getAttribute('aria-pressed') !== 'true');
+  };
+}
 function go(index,playing=false) {
   if (!playing) stop();
   const p=points[index];
@@ -183,7 +206,7 @@ function go(index,playing=false) {
     (p.a>p.b ? $('rvA').value : $('rvB').value)+' reported '+formatCount(Math.abs(p.a-p.b))+' more than '+(p.a>p.b?$('rvB').value:$('rvA').value)+'.';
   $('rvCaption').textContent=p.day+' · '+family()+'. '+diff;
   $('rvSource').href='https://api.routeviews.org/timeseries/?date='+p.day;
-  marker(); list(); link();
+  showOverlap(p); marker(); list(); link();
 }
 let currentPair;
 function rebuild(index=selected()) {

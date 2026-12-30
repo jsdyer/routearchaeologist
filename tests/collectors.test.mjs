@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {timeline,ranking,firstMeeting,nearest,describe,csv} from '../web/samples.mjs';
+import {timeline,ranking,firstMeeting,nearest,describe,csv,julyOverlap} from '../web/samples.mjs';
 const data={observations:{
   '2025-04-01':{z:[50],a:[30],newcomer:[200]},
   '2024-01-01':{z:[0],a:[27]},
@@ -50,4 +50,35 @@ test('saved edition dates agree with status, all observations are aggregate coun
       assert.ok(counts.every(v=>v===null || (Number.isInteger(v) && v>=0)));
     }
   }
+});
+
+test('the separately supplied July overlap matches the saved observations and milestones',()=>{
+  const saved = JSON.parse(readFileSync('web/collectors/history.json'));
+  const a = 'route-views.linx', b = 'route-views.sg';
+  const samples = timeline(saved,0,a,b);
+  const linx = samples[firstMeeting(samples,'a',1000000)];
+  const singapore = samples[firstMeeting(samples,'b',1000000)];
+  assert.equal(linx.day,'2024-07-01');
+  assert.equal(singapore.day,'2024-10-01');
+  assert.equal(singapore.b,1000721);
+  const original=csv(samples,a,b,0);
+  const example = julyOverlap(linx,0,a,b);
+  assert.equal(example.common+example.onlyLinx,1003388);
+  assert.equal(example.common+example.onlySG,991945);
+  assert.equal(example.singlePeer,7952);
+  assert.ok(example.singlePeer < example.onlyLinx);
+  assert.equal(example.adjusted,995436);
+  assert.equal(1000000-example.adjusted,4564);
+  assert.deepEqual(julyOverlap({...linx,a:linx.b,b:linx.a},0,b,a),example);
+  assert.equal(csv(samples,a,b,0),original);
+});
+
+test('never apply the July example to other collectors, metrics, dates or revised counts',()=>{
+  const a = 'route-views.linx', b = 'route-views.sg';
+  const point = {day:'2024-07-01',a:1003388,b:991945};
+  assert.equal(julyOverlap(point,0,a,'other'),null);
+  assert.equal(julyOverlap(point,1,a,b),null);
+  assert.equal(julyOverlap({...point,day:'2024-10-01'},0,a,b),null);
+  assert.equal(julyOverlap({...point,b:null},0,a,b),null);
+  assert.equal(julyOverlap({...point,a:1003387},0,a,b),null);
 });
